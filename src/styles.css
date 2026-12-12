@@ -1,0 +1,161 @@
+/* =========================================================================
+   MUNDO-3D — demonstração de página com voo em mundo 3D (scroll-world)
+   Fundo do mundo = cor de fundo das cenas geradas (#030309).
+   ========================================================================= */
+:root {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: #eef0ff;
+  background: #030309;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --bg-world: #030309;
+  --bg: #07070d;
+  --surface: #0e0e18;
+  --line: #1f1f2e;
+  --ink: #eef0ff;
+  --soft: #a2a2ba;
+  --muted: #72728a;
+  --cyan: #00d4ff;
+  --violet: #c084fc;
+  --amber: #ffb547;
+  --accent-gradient: linear-gradient(135deg, #00d4ff 0%, #a855f7 55%, #c084fc 100%);
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 90px; }
+body { margin: 0; background: var(--bg-world); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 5px; }
+::selection { background: var(--cyan); color: #07070b; }
+img { max-width: 100%; display: block; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; top: -100px; left: 15px; padding: 14px 16px; background: var(--cyan); color: #07070b; z-index: 200; font-weight: 700; border-radius: 6px; }
+.skip-link:focus { top: 15px; }
+
+.container { width: min(1200px, calc(100% - 96px)); margin-inline: auto; }
+.muted { color: var(--muted); }
+.accent-gradient { background: var(--accent-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mono, .eyebrow, .brand-caption, .stack li { font-family: 'JetBrains Mono', monospace; }
+
+h1, h2, h3, p { margin-top: 0; }
+h2, h3, .brand-wordmark { font-family: 'Clash Display', sans-serif; }
+h2, h3 { letter-spacing: -.005em; }
+h2 { font-size: clamp(38px, 4.6vw, 64px); line-height: 1.05; margin-bottom: 22px; font-weight: 600; }
+h3 { font-size: 22px; line-height: 1.2; margin-bottom: 10px; font-weight: 600; letter-spacing: .005em; }
+p { line-height: 1.7; }
+
+.eyebrow { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: #b8b8d0; margin: 0 0 20px; }
+
+/* ---------- botões ---------- */
+.button {
+  display: inline-flex; justify-content: space-between; align-items: center; gap: 22px;
+  min-height: 54px; padding: 16px 22px;
+  background: var(--accent-gradient); color: #05050a; font-weight: 700; font-size: 14px;
+  border: 1px solid transparent; border-radius: 6px;
+  box-shadow: 0 0 28px #00d4ff26, 0 0 40px #a855f71f;
+  transition: transform .2s, box-shadow .2s, filter .2s;
+}
+.button:hover { transform: translateY(-3px); filter: brightness(1.08); box-shadow: 0 8px 32px #00d4ff44, 0 0 48px #c084fc33; }
+.button > span { font-size: 20px; line-height: .7; }
+.button-small { padding: 11px 16px; min-height: 42px; font-size: 12px; gap: 14px; }
+.button-outline { background: transparent; color: var(--ink); border-color: #ffffff2e; box-shadow: none; }
+.button-outline:hover { background: var(--accent-gradient); color: #05050a; border-color: transparent; }
+
+/* ---------- cabeçalho fixo ---------- */
+.header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+  display: flex; align-items: center; gap: 28px;
+  padding: 14px clamp(18px, 4vw, 48px);
+  background: #030309d9;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid #ffffff0d;
+}
+.brand { display: flex; flex-direction: column; gap: 4px; margin-right: auto; }
+.brand-wordmark { font-size: 21px; font-weight: 600; letter-spacing: 0; line-height: 1; color: #f5f7ff; text-transform: lowercase; }
+.brand-wordmark span { background: var(--accent-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand-caption { font-size: 8px; letter-spacing: 1.6px; color: var(--muted); text-transform: uppercase; }
+.navigation { display: flex; gap: 26px; font-size: 13px; }
+.navigation a { color: #b8b8cc; transition: color .2s; }
+.navigation a:hover { color: var(--cyan); }
+
+/* ---------- o mundo (motor scroll-world) ---------- */
+.mundo, .sw-root {
+  --sw-bg: #030309;
+  --sw-ink: #eef0ff;
+  --sw-ink-soft: #a2a2ba;
+  --sw-accent: #00d4ff;
+  --sw-font-display: 'Clash Display', system-ui, sans-serif;
+  --sw-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+.sw-topbar, .sw-scrollbar { display: none; }
+.sw-copy__num { font-family: 'JetBrains Mono', monospace; }
+.sw-copy__tags li { color: var(--ink); background: color-mix(in srgb, var(--sw-accent) 14%, #0b0b16); border-color: color-mix(in srgb, var(--sw-accent) 45%, transparent); }
+.sw-btn { border-radius: 6px; }
+.sw-btn--primary { color: #05050a; background: var(--accent-gradient); box-shadow: 0 0 28px #00d4ff33; }
+.sw-btn--ghost { color: var(--ink); border-color: #ffffff38; }
+.sw-route__label { color: var(--ink); background: color-mix(in srgb, #10101c 88%, transparent); }
+.sw-hint { display: none !important; } /* sem "role para voar" no computador e no celular */
+.sw-copy__num, .sw-route { display: none !important; } /* sem contador "01 / 05" e sem os pontos laterais */
+.sw-copy__title { font-weight: 600; letter-spacing: -.01em; }
+.sw-copy__title .hl, h2 .hl { font-style: normal; text-shadow: none; background: var(--accent-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (min-width: 861px) {
+  .sw-copy { width: min(40vw, 500px); }
+  .sw-copy__title { font-size: clamp(2rem, 3.5vw, 3.2rem); }
+}
+
+/* Depois do voo, o conteúdo sobe por cima das camadas fixas do motor, como uma cortina. */
+.after-world {
+  position: relative; z-index: 70;
+  background: var(--bg);
+  box-shadow: 0 -60px 120px 40px var(--bg);
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, #00d4ff66, #c084fc66, transparent) 1;
+}
+
+.section { padding: 110px 0 30px; }
+.section-heading { max-width: 720px; margin-bottom: 48px; }
+.section-description { color: var(--soft); font-size: 15px; max-width: 520px; }
+
+/* ---------- como foi feito ---------- */
+.facts { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.fact { padding: 26px 22px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.fact .mono { display: block; font-size: 11px; color: var(--cyan); margin-bottom: 18px; }
+.fact h3 { font-size: 20px; margin-bottom: 10px; }
+.fact p { color: var(--soft); font-size: 14px; line-height: 1.65; margin: 0; }
+.stack { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.stack li { font-size: 11px; letter-spacing: .4px; color: var(--soft); border: 1px solid #ffffff1f; padding: 7px 12px; border-radius: 99px; }
+
+/* ---------- contato e rodapé ---------- */
+.contact-section { margin-top: 90px; padding: 90px 0; border-top: 1px solid var(--line); background: radial-gradient(60% 80% at 80% 0%, #a855f71c, transparent 70%), radial-gradient(50% 70% at 10% 100%, #00d4ff14, transparent 70%); }
+.contact-section h2 { font-size: clamp(40px, 5.8vw, 84px); line-height: 1.02; letter-spacing: -.01em; }
+.contact-bottom { display: flex; align-items: center; justify-content: space-between; gap: 30px; flex-wrap: wrap; margin-top: 30px; }
+.contact-bottom p { color: var(--soft); max-width: 460px; margin: 0; }
+.footer { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 34px 0 44px; border-top: 1px solid var(--line); }
+.footer p { font-size: 12px; color: var(--muted); margin: 0; }
+.footer-links { margin-left: auto !important; display: flex; gap: 20px; }
+.footer-links a:hover { color: var(--cyan); }
+
+/* ---------- responsivo ---------- */
+@media (max-width: 1100px) {
+  .facts { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 860px) {
+  .container { width: calc(100% - 40px); }
+  .navigation { display: none; }
+  .brand-caption { display: none; }
+  .section { padding-top: 80px; }
+  .section-heading { margin-bottom: 32px; }
+}
+@media (max-width: 560px) {
+  .facts { grid-template-columns: 1fr; }
+  .sw-copy__eyebrow { letter-spacing: .05em; font-size: .72rem; }
+  .contact-bottom .button { width: 100%; }
+  .footer-links { margin-left: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}
